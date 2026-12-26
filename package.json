@@ -1,0 +1,31 @@
+{
+  "name": "whitehat-academy",
+  "version": "1.0.0",
+  "description": "WhiteHat Academy - ethical hacking course browser desktop app",
+  "main": "main.js",
+  "author": "WhiteHat Academy",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.whitehatacademy.app",
+    "productName": "WhiteHat Academy",
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": [
+      "main.js",
+      "index.html"
+    ]
+  }
+}

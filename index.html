@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WhiteHat Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="WhiteHat Academy is a Windows-style desktop app shell for learning ethical (white-hat) hacking and cybersecurity. It shows a grid of 28 courses — networking, Linux, Python for security, Nmap, Wireshark, cryptography, web app security, social engineering awareness, digital forensics, incident response, CTF practice, bug bounty basics, and more. Each course opens into a 12-step curriculum outline. Styled like a retro green-phosphor terminal window with a title bar, minimize icon on the top-left, and a live step counter on the top-right. No real exploit code — course overviews only.">
+<style>
+:root{
+  --bg:#0b1210; --panel:#0f1a16; --panel2:#0d1512; --line:#1f3a2c;
+  --text:#cfead9; --dim:#6f9a84; --accent:#7cff9b; --accent2:#ffb86b;
+  --crt: rgba(124,255,155,0.035);
+  color-scheme: dark;
+}
+:root[data-theme="light"]{
+  --bg:#eef4ef; --panel:#ffffff; --panel2:#e6f0e8; --line:#bcd9c6;
+  --text:#163024; --dim:#4a6b58; --accent:#1f8a4c; --accent2:#b3650f;
+  --crt: rgba(0,0,0,0.02);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"JetBrains Mono","Courier New",monospace;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel2);}
+#win{
+  max-width:1000px; margin:24px auto; border:1px solid var(--line);
+  border-radius:8px; overflow:hidden; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.35);
+  background:
+    repeating-linear-gradient(var(--crt) 0 1px, transparent 1px 3px),
+    var(--bg);
+  transition:max-width .25s ease, transform .25s ease;
+}
+#win.mini{max-width:360px;}
+.titlebar{
+  display:flex; align-items:center; gap:10px;
+  background:var(--panel2); border-bottom:1px solid var(--line);
+  padding:9px 12px; position:sticky; top:env(safe-area-inset-top,0px);
+}
+.winicon{
+  width:26px;height:26px; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--line); border-radius:4px; cursor:pointer; font-size:14px;
+  background:var(--panel); color:var(--accent); flex:0 0 auto;
+}
+.winicon:hover{border-color:var(--accent);}
+.wintitle{font-size:12.5px; color:var(--dim); letter-spacing:.02em; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.winstatus{font-size:12px; color:var(--accent2); border:1px solid var(--line); border-radius:4px; padding:4px 8px; flex:0 0 auto;}
+.themebtn{width:26px;height:26px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);cursor:pointer;font-size:12px;flex:0 0 auto;}
+.body{padding:18px; min-height:60vh;}
+.hero{margin:4px 2px 18px;}
+.hero h1{font-size:19px; margin:0 0 6px; font-weight:600; color:var(--accent);}
+.hero p{margin:0; color:var(--dim); font-size:13px; max-width:62ch; line-height:1.5;}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px;}
+.card{
+  border:1px solid var(--line); border-radius:6px; padding:12px; cursor:pointer;
+  background:var(--panel); position:relative;
+}
+.card:hover{border-color:var(--accent);}
+.card .idx{font-size:11px; color:var(--dim);}
+.card h3{font-size:13.5px; margin:4px 0 6px; font-weight:600;}
+.card p{font-size:11.5px; color:var(--dim); margin:0; line-height:1.45;}
+.hidden{display:none;}
+.backbtn{
+  background:none; border:1px solid var(--line); color:var(--accent); border-radius:5px;
+  padding:6px 10px; font-family:inherit; font-size:12px; cursor:pointer; margin-bottom:14px;
+}
+.backbtn:hover{border-color:var(--accent);}
+.ctitle{font-size:17px; margin:0 0 4px; color:var(--accent);}
+.cdesc{font-size:12.5px; color:var(--dim); margin:0 0 16px;}
+.stepnav{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+.stepbox{
+  width:30px;height:30px; border:1px solid var(--line); border-radius:4px;
+  display:flex; align-items:center; justify-content:center; font-size:11px;
+  color:var(--dim); cursor:pointer; background:var(--panel);
+}
+.stepbox.done{border-color:var(--accent); color:var(--accent);}
+.stepbox.active{border-color:var(--accent2); color:var(--accent2); box-shadow:0 0 0 1px var(--accent2);}
+.term{
+  border:1px solid var(--line); border-radius:6px; background:#060a08; padding:14px;
+  font-size:12.5px; line-height:1.7; min-height:140px;
+}
+:root[data-theme="light"] .term{background:#eaf3ec;}
+.term .ln{color:var(--dim);}
+.term .cmd{color:var(--accent2);}
+.term .out h4{color:var(--accent); font-size:13px; margin:8px 0 4px;}
+.term .out p{color:var(--text); margin:0; font-size:12.5px; line-height:1.6;}
+.cursor{display:inline-block; width:7px; background:var(--accent); animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+.nextbtn{
+  margin-top:14px; background:none; border:1px solid var(--accent); color:var(--accent);
+  border-radius:5px; padding:7px 14px; font-family:inherit; font-size:12.5px; cursor:pointer;
+}
+.nextbtn:hover{background:var(--accent); color:var(--bg);}
+.nextbtn:disabled{opacity:.4; cursor:default;}
+.wrap{overflow-x:auto;}
+footer{margin-top:22px; font-size:10.5px; color:var(--dim); border-top:1px solid var(--line); padding-top:10px;}
+</style>
+</head>
+<body>
+<div id="win">
+  <div class="titlebar">
+    <div class="winicon" id="miniBtn" title="Minimize / restore window">▁</div>
+    <div class="wintitle">whitehat_academy.exe — ethical hacking course browser</div>
+    <div class="winstatus" id="status">28 courses</div>
+    <div class="themebtn" id="themeBtn" title="Toggle theme">◐</div>
+  </div>
+  <div class="body wrap">
+    <div id="grid">
+      <div class="hero">
+        <h1>White Hat Academy</h1>
+        <p>A course map for learning ethical hacking the legal way: your own labs, your own permission, real skills. No real exploits here — just structure, step by step.</p>
+      </div>
+      <div class="grid" id="courseGrid"></div>
+    </div>
+    <div id="detail" class="hidden">
+      <button class="backbtn" id="backBtn">&larr; back to courses</button>
+      <h2 class="ctitle" id="dTitle"></h2>
+      <p class="cdesc" id="dDesc"></p>
+      <div class="stepnav" id="stepNav"></div>
+      <div class="term" id="term"></div>
+      <button class="nextbtn" id="nextBtn">Execute ▶</button>
+    </div>
+    <footer>Educational overview content only. Practice only on systems and networks you own or are explicitly authorized to test.</footer>
+  </div>
+</div>
+<script>
+const courses = [
+["Networking Fundamentals","How data actually moves: TCP/IP, OSI layers, ports, DNS."],
+["Linux Command Line Essentials","The shell skills every security practitioner leans on daily."],
+["Windows System Internals","Processes, registry, services — how Windows really runs."],
+["Python Scripting for Security","Automate recon and reporting with your own small scripts."],
+["Building a Home Lab","Isolated VMs and virtual networks to practice safely, legally."],
+["Nmap: Network Scanning Basics","Mapping hosts and services on networks you're authorized to test."],
+["Wireshark: Packet Analysis","Reading traffic captures to understand what's really happening."],
+["Introduction to Cryptography","Hashing, encryption, and why weak crypto fails in practice."],
+["Web App Security Overview","A tour of the OWASP Top 10 risk categories."],
+["Burp Suite Fundamentals","Intercepting and inspecting your own web app's traffic."],
+["Social Engineering Awareness","Recognizing manipulation tactics to defend people, not exploit them."],
+["Password Security & Hashing","Why reuse and weak hashing break real-world accounts."],
+["Wireless Security Concepts","WPA2/3, handshakes, and why open networks are risky."],
+["Firewalls & IDS/IPS Overview","How network defenses detect and block bad traffic."],
+["Vulnerability Scanning Overview","Reading scanner output and prioritizing what matters."],
+["Metasploit Framework Overview","Lab-only walkthroughs of a well-known pentest framework."],
+["Active Directory Security Basics","Common AD misconfigurations defenders need to know about."],
+["Cloud Security Fundamentals","Shared responsibility and common AWS/Azure misconfig patterns."],
+["Mobile App Security Overview","Where iOS/Android apps commonly leak data or trust."],
+["Malware Analysis Basics","Safe, sandboxed static analysis — never run live samples."],
+["Digital Forensics Introduction","Preserving evidence and reconstructing what happened, cleanly."],
+["Incident Response Fundamentals","The first hour after a breach: contain, record, recover."],
+["Security Policy & Compliance","GDPR, ISO 27001, and why paperwork prevents breaches too."],
+["CTF Strategy & Practice","How capture-the-flag challenges build real, transferable skills."],
+["Bug Bounty Basics","Scope, responsible disclosure, and reporting findings properly."],
+["Writing a Pentest Report","Turning findings into something a client can act on."],
+["Legal & Ethical Frameworks","Authorization, scope agreements, and where the law draws lines."],
+["Certification Roadmap","Mapping Security+, CEH and OSCP to your learning path."]
+];
+const stepTpl = [
+["Overview & Goals","What this topic covers and why it matters in practice."],
+["Core Concepts","The ideas you need before anything else makes sense."],
+["Key Tools","What's commonly used here, and what each one is for."],
+["Lab Setup","Spinning up an isolated environment — your own, nothing else."],
+["Guided Walkthrough","A step-by-step pass through the basics in your lab."],
+["Common Mistakes","Where beginners usually go wrong, and how to avoid it."],
+["Defensive Angle","How defenders spot and stop this on the other side."],
+["Case Study","A real incident, examined at a high level — no exploit detail."],
+["Practice Exercise","A small task to try yourself, in your own lab."],
+["Knowledge Check","A short recap to confirm the core ideas landed."],
+["Further Reading","Where to go deeper once the basics feel solid."],
+["Where This Leads","Which certifications or roles this skill feeds into."]
+];
+
+const grid = document.getElementById('courseGrid');
+courses.forEach((c,i)=>{
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<div class="idx">COURSE ${String(i+1).padStart(2,'0')}/${courses.length}</div><h3>${c[0]}</h3><p>${c[1]}</p>`;
+  el.onclick = ()=>openCourse(i);
+  grid.appendChild(el);
+});
+
+const gridWrap = document.getElementById('grid');
+const detail = document.getElementById('detail');
+const status = document.getElementById('status');
+
+let curCourse = 0, curStep = -1;
+
+function openCourse(i){
+  curCourse = i; curStep = -1;
+  const c = courses[i];
+  document.getElementById('dTitle').textContent = c[0];
+  document.getElementById('dDesc').textContent = c[1];
+  renderStepNav();
+  renderTerm(`<span class="ln">C:\\WhiteHatAcademy&gt;</span> load_course "${c[0]}"<br><span class="ln">Ready. Click Execute, or tap a step box, to begin.</span>`);
+  const btn = document.getElementById('nextBtn');
+  btn.textContent = 'Execute ▶'; btn.disabled = false;
+  gridWrap.classList.add('hidden');
+  detail.classList.remove('hidden');
+  status.textContent = `step 0/${stepTpl.length}`;
+}
+
+function renderStepNav(){
+  const nav = document.getElementById('stepNav');
+  nav.innerHTML = '';
+  stepTpl.forEach((s,n)=>{
+    const b = document.createElement('div');
+    b.className = 'stepbox' + (n===curStep?' active':'') + (n<curStep?' done':'');
+    b.textContent = String(n+1).padStart(2,'0');
+    b.onclick = ()=>runStep(n);
+    nav.appendChild(b);
+  });
+}
+
+function runStep(n){
+  curStep = n;
+  const s = stepTpl[n];
+  renderStepNav();
+  renderTerm(`<span class="ln">C:\\WhiteHatAcademy&gt;</span> <span class="cmd">run step_${String(n+1).padStart(2,'0')}.exe</span><br><div class="out"><h4>${s[0]}</h4><p>${s[1]}</p></div>`);
+  const btn = document.getElementById('nextBtn');
+  if(n+1 < stepTpl.length){ btn.textContent = 'Next step ▶'; btn.disabled = false; }
+  else { btn.textContent = 'Course complete'; btn.disabled = true; }
+  status.textContent = `step ${n+1}/${stepTpl.length} — ${curCourse+1}/${courses.length}`;
+}
+
+function renderTerm(html){
+  document.getElementById('term').innerHTML = html + '<span class="cursor">&nbsp;</span>';
+}
+
+document.getElementById('nextBtn').onclick = ()=>{
+  runStep(curStep+1 < stepTpl.length ? curStep+1 : curStep);
+};
+document.getElementById('backBtn').onclick = ()=>{
+  detail.classList.add('hidden');
+  gridWrap.classList.remove('hidden');
+  status.textContent = `${courses.length} courses`;
+};
+
+document.getElementById('miniBtn').onclick = ()=>{
+  document.getElementById('win').classList.toggle('mini');
+};
+document.getElementById('themeBtn').onclick = ()=>{
+  const r = document.documentElement;
+  r.setAttribute('data-theme', r.getAttribute('data-theme')==='light' ? 'dark' : 'light');
+};
+</script>
+</body>
+</html>
